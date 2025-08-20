@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="task-page">
+
+    <!-- Flashes for warnings/errors only -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Add Task Form -->
+    <form id="add-task-form" method="POST" action="{{ url_for('main.add_task') }}">
+        <input type="text" name="title" placeholder="Task title" required>
+        <select name="status">
+            {% for status in all_statuses %}
+                <option value="{{ status }}">{{ status }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="category" placeholder="Category (optional)">
+        <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Task Column -->
+    <div id="tasks-column">
+      {% for status in all_statuses %}
+        <div class="task-section" id="{{ status|replace(' ', '-') }}-section">
+          <h3>{{ status }}</h3>
+          <div class="task-list" id="{{ status|replace(' ', '-') }}-tasks">
+            {% for task in task_by_status[status] %}
+              <div class="task" data-id="{{ task.id }}">
+                <span>{{ task.title }}{% if task,category %}[{{ task.category }}]{% endif %}</span>
+                <form method="POST" action="{{ url_for('main.delete_task', task_id=task.id) }}" style="display:inline;">
+                  <button type="submit" class="delete-btn">✖</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Archived Tasks Button -->
+    <button id="archived-btn">Archived Tasks</button>
+    
+    <!-- Memory Bin (Archived Tasks) -->
+     <div id='archived-popup' class="popup" style="display: none;">
+       <h3>Memory Bin (Archived Tasks)</h3>
+       <div id="archived-task-list">
+         {% for task in memory_tasks %}
+           <div class="task" data-id="{{ task.id }}">
+             <span>{{ task.title }}{% if task,category %}[{{ task.category}}]{% endif %} ({{ task.status }})</span>
+             <form method="POST" action="{{ url_for('main.delete_forever', task_id=task.id) }}" style="display:inline;">
+               <button type="submit" class="delete-btn">🗑️ Delete Forever</button>
+             </form>
+           </div>
+         {% endfor %}
+       </div>
+     </div>
+
+  </div>
+  
+  <script src="{{ url_for('static', filename='js/deletebtn.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/archivedpopup.js') }}"></script>
+</body>
+</html>

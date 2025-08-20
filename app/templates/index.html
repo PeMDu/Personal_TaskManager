@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager - Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="home-page">
+    <header>
+      <h1>Welcome to Task Manager</h1>
+      <p>Manage your tasks easily.</p>
+    </header>
+    
+    <main class="home-page">
+
+        <div class="intro">
+        <p>This application helps you organize your tasks efficiently.</p>
+        <ul>
+            <li>Create tasks and assign them a status (To Do, In Progress, Done).</li>
+            <li>Archive tasks instead of deleting them immediately.</li>
+            <li>Optional categories to organize tasks further.</li>
+            <li>Keep track of your tasks’ order and status easily.</li>
+        </ul>
+        </div>
+
+        <button id="login-btn">Login</button>
+        <button id="register-btn">Register</button>
+
+        <div id="login-popup" class="popup" style="display: none">
+            <div class="popup-content">
+                <form method="POST" action="{{ url_for('main.login') }}">
+                    <h2>Login</h2>
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="password" name="password" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                    <p>Don't have an account? <span id="to-register" class="link">Register</span></p>
+                </form>
+            </div>
+        </div>
+
+
+        <div id="register-popup" class="popup" style="display: none;">
+            <div class="popup-content">
+                <form method="POST" action="{{ url_for('main.register') }}">
+                    <h2>Register</h2>
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="email" name="email" placeholder="Email" required>
+                    <input type="password" name="password" placeholder="Password" required>
+                    <button type="submit">Register</button>
+                    <p>Already have an account? <span id="to-login" class="link">Login</span></p>
+                </form>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Task Manager. All rights reserved</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/loginpopup.js') }}"></script>
+</body>
+</html>
